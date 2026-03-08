@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}TrackJack: someone notices when a ride goes wrong{% endblock %}
+{% block main %}
+<section class="hero">
+  <div>
+    <h1>Someone notices when a ride leaves its route.</h1>
+    <p>Set your destination and share the ride. TrackJack compares your phone’s position with the planned road, and puts your ride at the top of an operator’s screen when it strays, stops for too long or goes quiet.</p>
+    <p class="row"><a class="button" href="{{ url_for('site.ride') if user else url_for('site.register') }}">Share a ride</a>
+    {% if demo %}<a href="{{ url_for('site.login') }}">Open the demo as an operator</a>{% endif %}</p>
+  </div>
+  <svg class="strip" viewBox="0 0 420 260" role="img" aria-label="A ride drawn as a line. It leaves the planned route and the line turns red.">
+    <path class="planned" d="M20 220 C110 205 120 120 210 118 S330 60 400 30"/>
+    <path class="driven" d="M20 220 C110 205 120 120 210 118"/>
+    <path class="stray" d="M210 118 C262 122 292 168 350 190"/>
+    <circle class="start" cx="20" cy="220" r="7"/><circle class="end" cx="400" cy="30" r="7"/><circle class="car" cx="350" cy="190" r="10"/>
+    <text x="236" y="226">420 m off the route</text>
+  </svg>
+</section>
+<dl class="signs">
+  <div><dt>Off the route</dt><dd>The alarm starts building at 80 m and is full at 500 m.</dd></div>
+  <div><dt>Standing still</dt><dd>Traffic lights are ignored. After 8 minutes it is an alarm.</dd></div>
+  <div><dt>No signal</dt><dd>Two minutes without a position opens an incident.</dd></div>
+  <div><dt>Panic button</dt><dd>Goes straight to the operators, with one-tap calls to 112 and texts to your contacts.</dd></div>
+</dl>
+{% endblock %}

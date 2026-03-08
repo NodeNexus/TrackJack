@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="form-token" content="{{ form_token() }}">
+<title>{% block title %}TrackJack{% endblock %}</title>
+<link rel="icon" href="{{ url_for('static', filename='icon.svg') }}">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap">
+{% block head %}{% endblock %}
+<link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+</head>
+<body class="{% block page %}{% endblock %}">
+<header class="bar">
+  <a class="brand" href="{{ url_for('site.home') }}"><img src="{{ url_for('static', filename='icon.svg') }}" alt="" width="30" height="30">TrackJack</a>
+  <nav aria-label="Main">
+    {% if user %}
+    <a href="{{ url_for('site.ride') }}">My ride</a>
+    {% if user.role != 'passenger' %}<a href="{{ url_for('site.operations') }}">Operations</a>{% endif %}
+    {% if user.role == 'admin' %}<a href="{{ url_for('site.admin') }}">Admin</a>{% endif %}
+    <form method="post" action="{{ url_for('site.logout') }}">{% include "token.html" %}<button>Sign out</button></form>
+    {% else %}
+    <a href="{{ url_for('site.login') }}">Sign in</a><a class="button" href="{{ url_for('site.register') }}">Create an account</a>
+    {% endif %}
+  </nav>
+</header>
+<main>
+  {% for message in get_flashed_messages() %}<p class="notice" role="status">{{ message }}</p>{% endfor %}
+  {% block main %}{% endblock %}
+</main>
+{% block scripts %}{% endblock %}
+</body>
+</html>

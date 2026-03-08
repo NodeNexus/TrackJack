@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Admin · TrackJack{% endblock %}
+{% block main %}
+<h1>Admin</h1>
+<h2>People</h2>
+<div class="scroll"><table><thead><tr><th>Username</th><th>Phone</th><th>Role</th></tr></thead><tbody>
+{% for person in users %}<tr><td>{{ person.username }}</td><td>{{ person.phone }}</td><td>
+{% if person.id == user.id %}{{ person.role }} (you){% else %}<form method="post" action="{{ url_for('site.admin_action', action='role') }}" class="line">{% include "token.html" %}<input type="hidden" name="id" value="{{ person.id }}">
+<select name="role" aria-label="Role of {{ person.username }}">{% for role in roles %}<option{% if role == person.role %} selected{% endif %}>{{ role }}</option>{% endfor %}</select><button>Save</button></form>{% endif %}</td></tr>{% endfor %}
+</tbody></table></div>
+<h2>Zones</h2>
+<p class="hint">The example zones are made up. Replace them with places you have checked.</p>
+<div class="scroll"><table><thead><tr><th>Name</th><th>Kind</th><th>Centre</th><th>Radius</th><th></th></tr></thead><tbody>
+{% for zone in zones %}<tr><td>{{ zone.name }}</td><td>{{ zone.kind }}</td><td>{{ '%.4f, %.4f'|format(zone.lat, zone.lon) }}</td><td>{{ zone.radius_m|int }} m</td>
+<td><form method="post" action="{{ url_for('site.admin_action', action='delete-zone') }}">{% include "token.html" %}<input type="hidden" name="id" value="{{ zone.id }}"><button aria-label="Delete {{ zone.name }}">Delete</button></form></td></tr>{% endfor %}
+</tbody></table></div>
+<form method="post" action="{{ url_for('site.admin_action', action='zone') }}" class="fields">{% include "token.html" %}
+  <label>Name<input name="name" maxlength="60" required></label><label>Kind<select name="kind"><option>risk</option><option>caution</option><option>safe</option></select></label>
+  <label>Latitude<input name="lat" type="number" step="any" min="-90" max="90" required></label><label>Longitude<input name="lon" type="number" step="any" min="-180" max="180" required></label>
+  <label>Radius in metres<input name="radius_m" type="number" min="50" max="20000" value="800" required></label><button class="button">Add zone</button></form>
+<h2>Volunteers</h2>
+<ul class="plain">{% for person in volunteers %}<li><form method="post" action="{{ url_for('site.admin_action', action='delete-volunteer') }}" class="line">{% include "token.html" %}<input type="hidden" name="id" value="{{ person.id }}"><span>{{ person.name }}, {{ person.area }}</span><button aria-label="Delete {{ person.name }}">Delete</button></form></li>{% endfor %}</ul>
+<form method="post" action="{{ url_for('site.admin_action', action='volunteer') }}" class="fields">{% include "token.html" %}<label>Name<input name="name" maxlength="60" required></label><label>Area<input name="area" maxlength="60" required></label><button class="button">Add volunteer</button></form>
+<h2>Incident log</h2>
+<p><a href="{{ url_for('site.incidents_csv') }}">Download all incidents as CSV</a></p>
+<div class="scroll"><table><thead><tr><th>Time</th><th>Rider</th><th>What</th><th>Details</th><th>Status</th></tr></thead><tbody>
+{% for item in incidents %}<tr><td>{{ item.created_at|when }}</td><td>{{ item.rider }}</td><td>{{ item.kind }}</td><td>{{ item.detail }}</td><td>{{ item.status }}{% if item.volunteer %}, {{ item.volunteer }}{% endif %}</td></tr>{% else %}<tr><td colspan="5">No incidents yet.</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

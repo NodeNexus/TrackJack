@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Sign in · TrackJack{% endblock %}
+{% block main %}
+<form method="post" class="card" id="login">
+  <h1>Sign in</h1>{% include "token.html" %}
+  <label for="username">Username</label><input id="username" name="username" autocomplete="username" required>
+  <label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required>
+  <button class="button">Sign in</button>
+</form>
+{% if demo %}
+<div class="card">
+  <h2>Demo accounts</h2>
+  <p>This server runs in demo mode. Do not enter anything private.</p>
+  {% for name, role, password in demo_users %}
+  <form method="post">{% include "token.html" %}<input type="hidden" name="username" value="{{ name }}"><input type="hidden" name="password" value="{{ password }}"><button>Sign in as {{ role }}</button></form>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

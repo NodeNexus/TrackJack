@@ -1,60 +1,80 @@
-# 🚖 S4H-1 Ride Safety Monitoring System
+# TrackJack
 
-## 🚀 Getting Started
+Watches over a taxi ride and raises an alarm when something looks wrong: a wrong turn, a long stop, a risky area at night.
 
-### 1. Start the Server
-Navigate to the `backend` folder and run the start script:
+**[Try it in your browser](https://nodenexus.github.io/TrackJack/)**
+
+[![TrackJack, shown in its browser demo](https://nodenexus.github.io/TrackJack/preview.png)](https://nodenexus.github.io/TrackJack/)
+
+## What it does
+
+- Follows a ride on the map and compares it with the planned route.
+- Combines the warning signs into one level, and always says why: "120 m away from the planned route".
+- Gives the passenger a panic button that alerts the operators, offers to call 112, and prepares a text to trusted people.
+- Shows operators all rides on one map, the most worrying first.
+- Lets an administrator look after operators and zones, and save the incidents as a table.
+
+## Run it
+
+The example accounts exist only in the demo. For real use, leave `TRACKJACK_DEMO` out and create the first administrator with `flask --app app create-admin NAME`.
+
+1. Get the code:
+   ```bash
+   git clone https://github.com/NodeNexus/TrackJack.git
+   cd TrackJack
+   pip install -r requirements.txt
+   ```
+2. Start it with example rides and accounts:
+   ```bash
+   # Windows PowerShell
+   $env:TRACKJACK_DEMO = "1"; python app.py
+   # Linux and macOS
+   TRACKJACK_DEMO=1 python app.py
+   ```
+3. Open <http://127.0.0.1:5000> and sign in as `priya` / `passenger123`, `operator1` / `operator123` or `admin` / `admin123`.
+
+## Warning signs
+
+From 0.15 the level is low, from 0.30 medium, from 0.50 high and from 0.70 critical. High and critical raise the alarm.
+
+| Sign | Starts at | Full strength | Weight |
+|---|---|---|---|
+| Away from the route | 80 m | 500 m | 0.75 |
+| Stopped | 90 s | 8 min | 0.60 |
+| Inside a zone | caution | risk | 0.35 |
+| Night | 22:00 to 05:00 |  | 0.20 |
+
+## Settings
+
+Environment variables:
+
+| Setting | Default | What it does |
+|---|---|---|
+| `TRACKJACK_DEMO` | off | 1 adds example accounts and four simulated rides. |
+| `TRACKJACK_DB` | trackjack.db | Where the database is. |
+| `SECRET_KEY` | new at every start | Set your own, or everyone is signed out after a restart. |
+| `COOKIE_SECURE` | off | 1 when the site runs on https. |
+| `HOST`, `PORT` | 127.0.0.1, 5000 | Where it listens. |
+
+## How it works
+
+Each sign has a strength from 0 to 1 and a weight. They combine as 1 − (1 − a)(1 − b)…, so one serious sign is enough for an alarm, and several small ones still add up. Small distances and short stops count as nothing, because GPS is often wrong by tens of metres and traffic lights exist.
+
+## Tested
+
+40 tests: 16 for the risk rules and 24 for the website, among them that nobody sees a ride that is not theirs.
+
 ```bash
-cd backend
-start_server.bat
+pytest
 ```
-*Alternatively, run `python app.py` if you have the environment set up.*
 
-### 2. Open the Application
-Once the server is running, open your browser to:
-**[http://localhost:5000](http://localhost:5000)**
+## Good to know
 
----
+- A student project, not an emergency service. In danger, call 112.
+- The zones in the demo are invented. They say nothing about real places.
+- The browser sends the position only while the page is open.
+- Alarms appear in the app. It does not send texts by itself.
 
-## 🔐 Login Credentials (Demo Accounts)
+## Licence
 
-Use these accounts to explore the different roles in the system. 
-**Pro Tip:** On the Login page, click the **User Badges** below the form to auto-fill these credentials!
-
-### 👤 Passenger View
-*View live trip status, safety risk score, and trip history.*
-*   **Username:** `priya`
-*   **Password:** `passenger123`
-
-### 🖥️ Operator Dashboard
-*Monitor live alerts, assign volunteers, and handle incidents.*
-*   **Username:** `operator1`
-*   **Password:** `operator123`
-
-### 🛡️ Admin Console
-*Manage system configurations, zones, and view system statistics.*
-*   **Username:** `admin`
-*   **Password:** `admin123`
-
-### 🚗 Driver Profile
-*   **Username:** `rajesh`
-*   **Password:** `driver123`
-
----
-
-## 🧭 Navigation Guide
-
--   **Landing Page:** `http://localhost:5000/`
-    -   Overview of the project mission and features.
--   **Login:** `http://localhost:5000/login`
-    -   Central entry point for all users.
--   **Register:** `http://localhost:5000/register`
-    -   Create new passenger accounts.
-
----
-
-## ✨ Key Features to Try
-1.  **Auto-Fill Login:** Click the "admin / admin123" badge on the login page.
-2.  **Interactive Dashboards:** All charts and maps are interactive.
-3.  **Risk Simulation:** Use the "Simulate Deviation" button in the Operator Dashboard.
-4.  **Toast Notifications:** Perform actions (like "Message Driver") to see the custom notification system.
+[MIT](LICENSE)

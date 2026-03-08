@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Operations · TrackJack{% endblock %}
+{% block page %}split{% endblock %}
+{% block head %}{% include "leaflet_css.html" %}{% endblock %}
+{% block main %}
+<div id="map"></div>
+<section class="side">
+  <h1>Incidents</h1>
+  {% if demo %}<p class="hint">Rides marked “simulated” are not real people.</p>{% endif %}
+  <p id="status" role="status"></p>
+  <div id="incidents"></div>
+  <h2>Rides now</h2>
+  <ul id="rides" class="plain"></ul>
+</section>
+{% endblock %}
+{% block scripts %}{% include "leaflet_js.html" %}<script type="module" src="{{ url_for('static', filename='operations.js') }}"></script>{% endblock %}

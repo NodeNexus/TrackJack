@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}My ride · TrackJack{% endblock %}
+{% block page %}split{% endblock %}
+{% block head %}{% include "leaflet_css.html" %}{% endblock %}
+{% block main %}
+<div id="map" data-demo="{{ 1 if demo else 0 }}"></div>
+<section class="side">
+  <div id="plan">
+    <h1>Where are you going?</h1>
+    <p>Tap your destination on the map.</p>
+    <label for="destination">Name of the place</label><input id="destination" maxlength="80" placeholder="Empress Mall">
+    <label for="plate">Number plate</label><input id="plate" maxlength="20" placeholder="MH31 AB 1234">
+    <p class="row"><button id="start" class="button" disabled>Start sharing</button><span id="plan-status" role="status">Waiting for your location…</span></p>
+  </div>
+  <div id="running" hidden>
+    <h1 id="level">Ride on track</h1>
+    <ul id="reasons"></ul>
+    <p id="answer" class="notice" hidden></p>
+    <p class="row"><button id="end" class="button">I arrived</button>{% if demo %}<button id="simulate">Simulate the drive</button><button id="stray">Take a wrong turn</button>{% endif %}</p>
+    <p id="run-status" role="status">Keep this page open. Phones stop sending the position when the screen is off.</p>
+  </div>
+  <button id="panic" class="panic">Panic</button>
+  <h2>People to text</h2>
+  {% for contact in contacts %}
+  <form method="post" action="{{ url_for('site.delete_contact', contact_id=contact.id) }}" class="line">{% include "token.html" %}<span class="contact" data-phone="{{ contact.phone }}">{{ contact.name }}<br><small>{{ contact.phone }}</small></span><button aria-label="Remove {{ contact.name }}">Remove</button></form>
+  {% endfor %}
+  <form method="post" action="{{ url_for('site.add_contact') }}" class="line">{% include "token.html" %}
+    <input name="name" aria-label="Name" placeholder="Name" required><input name="phone" type="tel" aria-label="Phone number" placeholder="Phone" required><button>Add</button></form>
+  {% if trips %}<h2>Past rides</h2><ul class="plain">{% for trip in trips %}<li><b>{{ trip.destination }}</b><br><small>{{ trip.started_at|when }}, {{ ((trip.ended_at - trip.started_at) / 60)|round|int }} min</small></li>{% endfor %}</ul>{% endif %}
+</section>
+<dialog id="help">
+  <h2>The TrackJack operators have been alerted</h2>
+  <p>TrackJack cannot contact the police or an ambulance for you. Call them now if you are in danger.</p>
+  <p class="row"><a class="button alarm" href="tel:112">Call 112</a><a id="text" class="button">Text my contacts</a></p>
+  <form method="dialog"><button>Close</button></form>
+</dialog>
+{% endblock %}
+{% block scripts %}{% include "leaflet_js.html" %}<script type="module" src="{{ url_for('static', filename='ride.js') }}"></script>{% endblock %}

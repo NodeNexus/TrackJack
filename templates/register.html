@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Create an account · TrackJack{% endblock %}
+{% block main %}
+<form method="post" class="card">
+  <h1>Create an account</h1>{% include "token.html" %}
+  <label for="username">Username</label><input id="username" name="username" autocomplete="username" pattern="[\w.\-]{3,30}" required>
+  <label for="phone">Phone number, so an operator can call you (optional)</label><input id="phone" name="phone" type="tel" autocomplete="tel">
+  <label for="password">Password, at least 8 characters</label><input id="password" name="password" type="password" minlength="8" autocomplete="new-password" required>
+  <button class="button">Create account</button>
+</form>
+{% endblock %}
