@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TrackJack by Vaishnav Balpande</title>
+<meta name="description" content="Watches over a taxi ride and raises an alarm when something looks wrong: a wrong turn, a long stop, a risky area at night.">
+<link rel="canonical" href="https://nodenexus.github.io/TrackJack/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="TrackJack by Vaishnav Balpande">
+<meta property="og:description" content="Watches over a taxi ride and raises an alarm when something looks wrong: a wrong turn, a long stop, a risky area at night.">
+<meta property="og:url" content="https://nodenexus.github.io/TrackJack/">
+<meta property="og:image" content="https://nodenexus.github.io/TrackJack/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400..600&amp;family=Google+Sans+Code:wght@400&amp;display=swap">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top wrap">
+<a class="me" href="https://projectsbyvaish.onrender.com"><img src="favicon.svg" alt="" width="34" height="34"><span>Vaishnav Balpande</span></a>
+<nav aria-label="Main"><a class="pill" href="../NodeNexus/">All projects</a><a class="pill dark" href="https://github.com/NodeNexus/TrackJack">GitHub</a></nav>
+</header>
+<main id="main">
+<div class="hero wrap"><h1>TrackJack</h1><p class="lead">Watches over a taxi ride and raises an alarm when something looks wrong: a wrong turn, a long stop, a risky area at night.</p><div class="actions"><a class="pill dark" href="https://github.com/NodeNexus/TrackJack">See the code</a><a class="pill" href="#build">Run it yourself</a></div></div>
+<section class="demo wrap" id="demo" aria-label="Demo">
+<div class="scene"><div id="stage"></div></div>
+<div class="world"><h2>Take a ride</h2><p class="about">The rules are the ones of the app. Leave the route, stop, or travel at night, and see what the operator sees.</p><div id="controls"></div><div id="outputs"></div><footer><p class="about">Time runs 20 times faster here. The map and the zone are invented.</p><button class="pill" id="pause" type="button">Pause</button></footer></div>
+</section>
+<section class="part wrap">
+<div class="side"><h2>What it does</h2></div>
+<div><ul class="lines"><li>Follows a ride on the map and compares it with the planned route.</li><li>Combines the warning signs into one level, and always says why: &quot;120 m away from the planned route&quot;.</li><li>Gives the passenger a panic button that alerts the operators, offers to call 112, and prepares a text to trusted people.</li><li>Shows operators all rides on one map, the most worrying first.</li><li>Lets an administrator look after operators and zones, and save the incidents as a table.</li></ul></div>
+</section>
+<section class="part wrap" id="build">
+<div class="side"><h2>Run it</h2></div>
+<div><div class="text"><p>The example accounts exist only in the demo. For real use, leave <code>TRACKJACK_DEMO</code> out and create the first administrator with <code>flask --app app create-admin NAME</code>.</p></div><ol class="steps"><li><div><p>Get the code:</p>
+<pre tabindex="0"><code>git clone https://github.com/NodeNexus/TrackJack.git
+cd TrackJack
+pip install -r requirements.txt</code></pre>
+</div></li><li><div><p>Start it with example rides and accounts:</p>
+<pre tabindex="0"><code># Windows PowerShell
+$env:TRACKJACK_DEMO = &quot;1&quot;; python app.py
+# Linux and macOS
+TRACKJACK_DEMO=1 python app.py</code></pre>
+</div></li><li><div>Open <a href="http://127.0.0.1:5000">http://127.0.0.1:5000</a> and sign in as <code>priya</code> / <code>passenger123</code>, <code>operator1</code> / <code>operator123</code> or <code>admin</code> / <code>admin123</code>.</div></li></ol></div>
+</section>
+<section class="part wrap">
+<div class="side"><h2>Warning signs</h2></div>
+<div><div class="text"><p>From 0.15 the level is low, from 0.30 medium, from 0.50 high and from 0.70 critical. High and critical raise the alarm.</p></div><div class="panel"><table class="data" role="table"><thead><tr role="row"><th scope="col" role="columnheader">Sign</th><th scope="col" role="columnheader">Starts at</th><th scope="col" role="columnheader">Full strength</th><th scope="col" role="columnheader">Weight</th></tr></thead><tbody><tr role="row"><td role="cell">Away from the route</td><td role="cell">80 m</td><td role="cell">500 m</td><td role="cell">0.75</td></tr><tr role="row"><td role="cell">Stopped</td><td role="cell">90 s</td><td role="cell">8 min</td><td role="cell">0.60</td></tr><tr role="row"><td role="cell">Inside a zone</td><td role="cell">caution</td><td role="cell">risk</td><td role="cell">0.35</td></tr><tr role="row"><td role="cell">Night</td><td role="cell">22:00 to 05:00</td><td role="cell"></td><td role="cell">0.20</td></tr></tbody></table></div></div>
+</section>
+<section class="part wrap">
+<div class="side"><h2>How it works</h2></div>
+<div><div class="text"><p>Each sign has a strength from 0 to 1 and a weight. They combine as 1 − (1 − a)(1 − b)…, so one serious sign is enough for an alarm, and several small ones still add up. Small distances and short stops count as nothing, because GPS is often wrong by tens of metres and traffic lights exist.</p></div></div>
+</section>
+<section class="part wrap">
+<div class="side"><h2>Settings</h2></div>
+<div><div class="panel"><table class="data" role="table"><thead><tr role="row"><th scope="col" role="columnheader">Setting</th><th scope="col" role="columnheader">Default</th><th scope="col" role="columnheader">What it does</th></tr></thead><tbody><tr role="row"><td role="cell"><code>TRACKJACK_DEMO</code></td><td role="cell">off</td><td role="cell">1 adds example accounts and four simulated rides.</td></tr><tr role="row"><td role="cell"><code>TRACKJACK_DB</code></td><td role="cell">trackjack.db</td><td role="cell">Where the database is.</td></tr><tr role="row"><td role="cell"><code>SECRET_KEY</code></td><td role="cell">new at every start</td><td role="cell">Set your own, or everyone is signed out after a restart.</td></tr><tr role="row"><td role="cell"><code>COOKIE_SECURE</code></td><td role="cell">off</td><td role="cell">1 when the site runs on https.</td></tr><tr role="row"><td role="cell"><code>HOST</code><br><code>PORT</code></td><td role="cell">127.0.0.1, 5000</td><td role="cell">Where it listens.</td></tr></tbody></table></div></div>
+</section>
+<section class="part wrap">
+<div class="side"><h2>Good to know</h2></div>
+<div><ul class="lines"><li>A student project, not an emergency service. In danger, call 112.</li><li>The zones in the demo are invented. They say nothing about real places.</li><li>The browser sends the position only while the page is open.</li><li>Alarms appear in the app. It does not send texts by itself.</li></ul></div>
+</section>
+<section class="part wrap">
+<div class="side"><h2>Tested</h2></div>
+<div><div class="text"><p>40 tests: 16 for the risk rules and 24 for the website, among them that nobody sees a ride that is not theirs.</p></div><pre tabindex="0"><code>pytest</code></pre></div>
+</section>
+</main>
+<footer class="end wrap">
+<a class="next" href="../SBETS/"><span>Next project</span><b>SBETS</b></a>
+<p class="base"><a href="https://projectsbyvaish.onrender.com">Portfolio</a><a href="../NodeNexus/">All projects</a><a href="https://github.com/NodeNexus">GitHub</a></p>
+</footer>
+<script>if (new URLSearchParams(location.search).has('shot')) document.documentElement.classList.add('shot');</script>
+<script type="module">import sim from './sims/trackjack.js'; import { run } from './kit.js'; run(sim);</script>
+</body>
+</html>
